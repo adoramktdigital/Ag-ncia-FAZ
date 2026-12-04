@@ -53,7 +53,7 @@
   .capa .meta { font-size: 10px; letter-spacing: 1px; color: var(--muted-d); margin-top: 16px; position: relative; }
 
   main { flex: 1; padding: 20px 52px 0; }
-  .title { font-size: 25px; font-weight: 500; line-height: 1.1; letter-spacing: -.2px; margin-bottom: 14px; }
+  .title { font-size: 25px; font-weight: 500; line-height: 1.1; letter-spacing: -.2px; margin-bottom: 10px; }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .card {
@@ -82,15 +82,15 @@
   .card.hot .txt { color: var(--peach); }
 
   .nota {
-    margin-top: 14px; background: var(--terra); color: var(--peach);
-    border-radius: 12px; padding: 16px 20px;
+    margin-top: 10px; background: var(--terra); color: var(--peach);
+    border-radius: 12px; padding: 12px 18px;
   }
   .nota .eyebrow { color: var(--amber); margin-bottom: 5px; }
   .nota h3 { font-size: 18px; font-weight: 500; line-height: 1.2; color: var(--paper); }
   .nota h3 em { font-style: normal; color: var(--amber); }
   .nota p { font-size: 11px; line-height: 1.5; margin-top: 5px; }
 
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 16px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 12px; }
   .rows .r {
     display: grid; grid-template-columns: 70px 1fr; gap: 10px;
     font-size: 11px; line-height: 1.3; padding: 5px 0; border-top: 1px solid var(--line);
@@ -102,8 +102,23 @@
   .chk:last-child { border-bottom: 1px solid var(--line); }
   .box { flex: none; width: 11px; height: 11px; border: 1.5px solid var(--terra); border-radius: 3px; margin-top: 1px; }
 
+  .fat { padding: 4px 0 5px; border-top: 1px solid var(--line); }
+  .fat:last-child { border-bottom: 1px solid var(--line); }
+  .fl { display: flex; justify-content: space-between; align-items: center; }
+  .mes { font-size: 10.5px; color: var(--muted); }
+  .tg { font-size: 8.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 2px 7px; }
+  .tg.on { color: var(--terra); border-color: var(--terra); }
+  .tg.meta { color: var(--paper); background: var(--navy); border-color: var(--navy); }
+  .fv { font-variant-numeric: lining-nums tabular-nums; font-family: "Playfair Display", Georgia, serif; font-size: 18px; font-weight: 600; color: var(--navy); line-height: 1.15; margin-top: 2px; }
+  .fv small { font-family: "Inter", Arial, sans-serif; font-size: 9.5px; font-weight: 600; color: var(--terra); margin-left: 6px; }
+  .fb { height: 7px; margin-top: 4px; }
+  .fb i { display: block; height: 7px; border-radius: 0 4px 4px 0; }
+  .fb .out { background: #C9BFAF; }
+  .fb .nov { background: var(--terra); }
+  .fb .dez { background: repeating-linear-gradient(135deg, var(--amber) 0 4px, var(--peach) 4px 7px); outline: 1px dashed var(--terra); outline-offset: -1px; }
+  .eyebrow.conf { margin-top: 12px; }
   .foot {
-    padding: 10px 52px 14px; display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 52px 10px; display: flex; justify-content: space-between; align-items: center;
     font-size: 10px; color: var(--muted);
   }
 </style>
@@ -142,7 +157,7 @@
       <div class="card">
         <div class="chead"><p class="n">02</p><h3 class="h3s">Almoço do Dida Bar</h3></div>
         <p class="quando">A partir de 10/12</p>
-        <p class="txt">Pratos clássicos do cardápio, sem muito foco no executivo. Comidas, drinks, bebidas e pessoas. Imagens diurnas.</p>
+        <p class="txt">Pratos clássicos do cardápio, com comidas, drinks, bebidas e pessoas. Imagens diurnas.</p>
         <div class="track"><div class="fill"></div></div>
         <div class="tlab"><span><b>90%</b> almoço</span><span><b>10%</b> executivo</span></div>
         <p class="pill">Foco: <b>Dida</b></p>
@@ -176,6 +191,24 @@
 
     <div class="cols">
       <div>
+        <p class="eyebrow">MARCOS DE FATURAMENTO</p>
+        <div class="fat">
+          <div class="fl"><span class="mes">Outubro de 2026</span><span class="tg">Sem tráfego pago</span></div>
+          <div class="fv">R$ 187.039,87</div>
+          <div class="fb"><i class="out" style="width:74.8%"></i></div>
+        </div>
+        <div class="fat">
+          <div class="fl"><span class="mes">Novembro de 2026</span><span class="tg on">Com tráfego pago</span></div>
+          <div class="fv">R$ 200.989,35 <small>+7,5% sobre outubro</small></div>
+          <div class="fb"><i class="nov" style="width:80.4%"></i></div>
+        </div>
+        <div class="fat meta">
+          <div class="fl"><span class="mes">Dezembro de 2026</span><span class="tg meta">Meta</span></div>
+          <div class="fv">R$ 250.000,00 <small>+24,4% sobre novembro</small></div>
+          <div class="fb"><i class="dez" style="width:100%"></i></div>
+        </div>
+      </div>
+      <div>
         <p class="eyebrow">EFEMÉRIDES DE DEZEMBRO</p>
         <div class="rows">
           <div class="r"><b>12/12</b><span>Independência do Quênia</span></div>
@@ -184,13 +217,8 @@
           <div class="r"><b>31/12</b><span>Réveillon · Iemanjá</span></div>
           <div class="r"><b>O mês todo</b><span>Confraternizações de fim de ano</span></div>
         </div>
-        <p class="obs">Conferir as demais datas no calendário afrocentrado 2026.</p>
-      </div>
-      <div>
-        <p class="eyebrow">A CONFIRMAR</p>
-        <div>
-          <div class="chk"><span class="box"></span><span>Funcionamento no Natal e no Ano-Novo</span></div>
-        </div>
+        <p class="eyebrow conf">A CONFIRMAR</p>
+        <div class="chk"><span class="box"></span><span>Funcionamento no Natal e no Ano-Novo</span></div>
       </div>
     </div>
   </main>
