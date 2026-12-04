@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dida Bar · Resumo da reunião de tráfego pago · Dezembro 2026</title>
+<style>
+  :root {
+    --laranja: #FFA603;
+    --marrom: #120A04;
+    --creme: #FBF3E4;
+    --verde: #1F5A3A;
+    --vermelho: #B8321F;
+    --texto: #2A1A0E;
+    --suave: #6B5440;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--creme); }
+  body {
+    width: 720px;
+    font-family: "Inter", "DejaVu Sans", sans-serif;
+    color: var(--texto);
+    -webkit-font-smoothing: antialiased;
+  }
+  .faixa {
+    height: 14px;
+    background: repeating-linear-gradient(90deg,
+      var(--laranja) 0 36px, var(--verde) 36px 48px,
+      var(--vermelho) 48px 84px, #F2C230 84px 96px);
+  }
+  header {
+    background: var(--marrom);
+    color: var(--creme);
+    padding: 34px 40px 30px;
+  }
+  .rotulo {
+    font-size: 13px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--laranja);
+  }
+  h1 {
+    font-family: "Inter Display", "Inter", sans-serif;
+    font-size: 44px; font-weight: 800; line-height: 1.02;
+    margin-top: 10px; letter-spacing: -.01em;
+  }
+  h1 span { color: var(--laranja); }
+  .data {
+    margin-top: 14px; font-size: 16px; color: #E9DCC6;
+  }
+  .data b { color: var(--creme); }
+  main { padding: 28px 32px 8px; }
+  h2 {
+    font-size: 14px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--vermelho);
+    margin: 4px 0 14px;
+  }
+  .camp {
+    display: grid; grid-template-columns: 52px 1fr; gap: 16px;
+    background: #fff; border-radius: 16px;
+    padding: 18px 20px 18px 18px; margin-bottom: 12px;
+    border: 1px solid #EBDDC5;
+  }
+  .num {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--laranja); color: var(--marrom);
+    font-family: "Inter Display", "Inter", sans-serif;
+    font-size: 26px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .camp h3 {
+    font-family: "Inter Display", "Inter", sans-serif;
+    font-size: 23px; font-weight: 800; color: var(--marrom);
+    line-height: 1.15;
+  }
+  .camp p { font-size: 16.5px; line-height: 1.42; margin-top: 6px; color: var(--texto); }
+  .foco {
+    display: inline-block; margin-top: 10px;
+    background: #FFF0D1; color: var(--marrom);
+    font-size: 14.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .foco i { font-style: normal; color: var(--suave); font-weight: 600; }
+  .barra { display: flex; height: 26px; border-radius: 8px; overflow: hidden; margin-top: 10px; font-size: 13px; font-weight: 800; }
+  .barra .a { flex: 9; background: var(--verde); color: #fff; display: flex; align-items: center; padding-left: 10px; }
+  .barra .b { flex: 1.6; background: #D9CBB3; color: var(--marrom); display: flex; align-items: center; justify-content: center; }
+  .manter {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--verde); color: #fff;
+    border-radius: 16px; padding: 16px 20px; margin: 4px 0 22px;
+  }
+  .check {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; color: var(--verde);
+    font-size: 20px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .manter b { font-size: 19px; }
+  .manter span { display: block; font-size: 15px; opacity: .9; margin-top: 2px; }
+  .box {
+    background: var(--marrom); color: var(--creme);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+    border-left: 8px solid var(--laranja);
+  }
+  .box .rotulo { margin-bottom: 8px; }
+  .box h4 { font-family: "Inter Display", "Inter", sans-serif; font-size: 25px; font-weight: 800; line-height: 1.15; }
+  .box h4 span { color: var(--laranja); }
+  .box p { font-size: 16px; line-height: 1.45; margin-top: 8px; color: #E9DCC6; }
+  .datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .dt {
+    background: #fff; border: 1px solid #EBDDC5; border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .dt b { display: block; font-size: 15px; color: var(--vermelho); font-weight: 800; }
+  .dt span { font-size: 15.5px; line-height: 1.3; }
+  .nota { font-size: 14px; color: var(--suave); margin: 4px 2px 22px; line-height: 1.4; }
+  .confirmar {
+    background: #FFF0D1; border: 2px dashed var(--laranja);
+    border-radius: 16px; padding: 18px 22px; margin-bottom: 26px;
+  }
+  .confirmar h2 { color: var(--marrom); margin-bottom: 8px; }
+  .confirmar ul { list-style: none; }
+  .confirmar li { font-size: 16px; line-height: 1.5; padding-left: 22px; position: relative; }
+  .confirmar li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 10px; height: 10px; border: 2px solid var(--marrom); border-radius: 3px; }
+  footer {
+    background: var(--marrom); color: #CDBBA0;
+    text-align: center; font-size: 14px; padding: 16px 20px;
+  }
+  footer b { color: var(--laranja); }
+</style>
+</head>
+<body>
+  <div class="faixa"></div>
+  <header>
+    <div class="rotulo">Resumo da reunião · Tráfego pago</div>
+    <h1>Dida Bar<br><span>Campanhas de dezembro</span></h1>
+    <div class="data">Reunião em <b>4 de dezembro de 2026</b> · para quem não pôde participar</div>
+  </header>
+
+  <main>
+    <h2>O que vai rodar em dezembro</h2>
+
+    <div class="camp">
+      <div class="num">1</div>
+      <div>
+        <h3>Jantar Africano</h3>
+        <p>Venda de ingressos no Sympla. Mesa à luz de velas, pratos de cada país e a casa à noite.</p>
+      </div>
+    </div>
+
+    <div class="camp">
+      <div class="num">2</div>
+      <div>
+        <h3>Almoço do Dida Bar</h3>
+        <p>Pratos clássicos do cardápio do Dida, sem muito foco no executivo. Comidas, drinks, bebidas e pessoas. <b>Imagens diurnas.</b></p>
+        <div class="barra"><div class="a">90% almoço com pratos, drinks e pessoas</div><div class="b">10% exec.</div></div>
+        <div class="foco"><i>Foco:</i> Dida</div>
+      </div>
+    </div>
+
+    <div class="camp">
+      <div class="num">3</div>
+      <div>
+        <h3>Domingos · Dida Bar Convida</h3>
+        <p>Imagens do almoço de domingo e da dinâmica do Dida Bar Convida.</p>
+      </div>
+    </div>
+
+    <div class="camp">
+      <div class="num">4</div>
+      <div>
+        <h3>Noite no Dida Bar</h3>
+        <p>Casa cheia à noite, calçada, pessoas bonitas brindando e comendo.</p>
+        <div class="foco"><i>Foco:</i> Mateus, Stephanie e Kanu</div>
+      </div>
+    </div>
+
+    <div class="camp">
+      <div class="num">5</div>
+      <div>
+        <h3>Dida Bar · Conheça a marca</h3>
+        <p>Campanha de reconhecimento de marca. Roteiro em vídeo com a Stephanie apresentando a marca.</p>
+        <div class="foco"><i>Foco:</i> Stephanie</div>
+      </div>
+    </div>
+
+    <div class="manter">
+      <div class="check">✓</div>
+      <div><b>Manter a campanha de Reservas</b><span>Continua no ar, junto com as novas campanhas.</span></div>
+    </div>
+
+    <div class="box">
+      <div class="rotulo">Importante</div>
+      <h4>Rememorar o manual de marca: o Dida é o <span>Explorador</span></h4>
+      <p>É o arquétipo da marca: descobridor, desbravador. Busca autenticidade e convida o cliente a descobrir a cultura africana e afro-brasileira pela comida, como uma viagem. Use isso como base para os criativos.</p>
+    </div>
+
+    <h2>Observar as efemérides de dezembro</h2>
+    <div class="datas">
+      <div class="dt"><b>12/12</b><span>Independência do Quênia</span></div>
+      <div class="dt"><b>25/12</b><span>Natal</span></div>
+      <div class="dt"><b>26/12 a 1/1</b><span>Kwanzaa</span></div>
+      <div class="dt"><b>31/12</b><span>Réveillon · Iemanjá</span></div>
+    </div>
+    <p class="nota">E o mês todo: confraternizações de fim de ano. Conferir as demais datas no calendário afrocentrado 2026.</p>
+
+    <div class="confirmar">
+      <h2>A confirmar com o cliente</h2>
+      <ul>
+        <li>Data e tema do Jantar Africano de dezembro</li>
+        <li>Convidados dos domingos do Dida Bar Convida</li>
+        <li>Funcionamento no Natal e no Réveillon</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer><b>Agência FAZ</b> · Dida Bar e Restaurante · Rua do Lavradio, 192 · Lapa</footer>
+  <div class="faixa"></div>
+</body>
+</html>
