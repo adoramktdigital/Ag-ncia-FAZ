@@ -40,19 +40,19 @@
   .capa {
     position: relative; overflow: hidden; flex: none;
     background: var(--navy); color: var(--paper);
-    padding: 40px 52px 28px; height: 314px;
+    padding: 40px 52px 28px; height: 292px;
     display: flex; flex-direction: column; justify-content: flex-end;
   }
   .orb { position: absolute; border-radius: 50%; }
   .orb.a { width: 250px; height: 250px; background: var(--terra); right: -40px; top: 58px; }
   .orb.b { width: 92px; height: 92px; background: var(--amber); right: 196px; top: 26px; }
-  .capa .logo { position: absolute; left: 52px; top: 40px; width: 118px; color: var(--paper); }
-  .capa h1 { font-size: 44px; font-weight: 500; line-height: 1; letter-spacing: -.5px; position: relative; }
+  .capa .logo { position: absolute; left: 52px; top: 32px; width: 104px; color: var(--paper); }
+  .capa h1 { font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -.5px; position: relative; }
   .capa .mes { font-family: "Inter", Arial, sans-serif; font-size: 17px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); margin-top: 10px; position: relative; }
   .capa .lead { font-size: 13px; line-height: 1.45; color: var(--muted-d); margin-top: 10px; max-width: 420px; position: relative; }
   .capa .meta { font-size: 10px; letter-spacing: 1px; color: var(--muted-d); margin-top: 16px; position: relative; }
 
-  main { flex: 1; padding: 24px 52px 0; }
+  main { flex: 1; padding: 20px 52px 0; }
   .title { font-size: 25px; font-weight: 500; line-height: 1.1; letter-spacing: -.2px; margin-bottom: 14px; }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
@@ -70,6 +70,7 @@
     background: var(--peach); border: 1px solid var(--line); color: var(--navy);
   }
   .pill b { font-weight: 600; }
+  .quando { align-self: flex-start; font-size: 9.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--paper); background: var(--terra); padding: 3px 9px; border-radius: 20px; margin: 1px 0 2px; }
   .track { height: 5px; border-radius: 3px; background: var(--line); display: flex; margin-top: 4px; }
   .fill { height: 5px; border-radius: 3px; background: var(--terra); width: 90%; }
   .tlab { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
@@ -125,7 +126,7 @@
     <p class="eyebrow">ATA DE REUNIÃO · TRÁFEGO PAGO</p>
     <h1>Dida Bar<br>e Restaurante</h1>
     <p class="mes">Dezembro de 2026</p>
-    <p class="lead">O que ficou decidido na reunião de 04/12/2026 para as campanhas de tráfego pago do mês.</p>
+    <p class="lead">Decisões da reunião de 04/12/2026 para o tráfego pago do mês.</p>
   </section>
 
   <main>
@@ -135,10 +136,12 @@
     <div class="grid2">
       <div class="card">
         <div class="chead"><p class="n">01</p><h3 class="h3s">Jantar Africano</h3></div>
+        <p class="quando">Até 09/12</p>
         <p class="txt">Venda de ingressos no Sympla. Mesa à luz de velas, pratos de cada país e a casa à noite.</p>
       </div>
       <div class="card">
         <div class="chead"><p class="n">02</p><h3 class="h3s">Almoço do Dida Bar</h3></div>
+        <p class="quando">A partir de 10/12</p>
         <p class="txt">Pratos clássicos do cardápio, sem muito foco no executivo. Comidas, drinks, bebidas e pessoas. Imagens diurnas.</p>
         <div class="track"><div class="fill"></div></div>
         <div class="tlab"><span><b>90%</b> almoço</span><span><b>10%</b> executivo</span></div>
@@ -146,6 +149,7 @@
       </div>
       <div class="card">
         <div class="chead"><p class="n">03</p><h3 class="h3s">Domingos · Dida Bar Convida</h3></div>
+        <p class="quando">Roda de quinta a domingo</p>
         <p class="txt">Imagens do almoço de domingo e da dinâmica do Dida Bar Convida.</p>
       </div>
       <div class="card">
