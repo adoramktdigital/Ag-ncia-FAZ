@@ -48,8 +48,8 @@
   .capa .mes { font-family: "Inter", Arial, sans-serif; font-size: 14px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); }
   .capa .lead { font-size: 11.5px; color: var(--muted-d); border-left: 1px solid var(--navy-line); padding-left: 14px; }
 
-  main { flex: 1; padding: 30px 52px 0; }
-  .title { font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -.2px; margin-bottom: 16px; }
+  main { flex: 1; padding: 20px 52px 0; }
+  .title { font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -.2px; margin-bottom: 12px; }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .card {
@@ -86,7 +86,7 @@
   .nota h3 em { font-style: normal; color: var(--amber); }
   .nota p { font-size: 12px; line-height: 1.5; margin-top: 5px; }
 
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 16px; }
   .rows .r {
     display: grid; grid-template-columns: 70px 1fr; gap: 10px;
     font-size: 12px; line-height: 1.3; padding: 6px 0; border-top: 1px solid var(--line);
@@ -195,6 +195,13 @@
   .nota li { font-size: 11.6px; line-height: 1.4; color: #4A5262; padding-left: 14px; position: relative; }
   .nota li::before { content: ""; position: absolute; left: 0; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--terra); }
   .tl { grid-column: 1 / -1; }
+  .fim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: stretch; }
+  .fim .nota { margin-top: 0; }
+  .fim .nota ul { grid-template-columns: 1fr; }
+  .fatb { margin-top: 0 !important; display: block !important; }
+  .metas b { color: var(--amber); font-weight: 600; }
+  .fim .nota h3 { font-size: 18px; }
+  .metas { font-size: 10.4px; line-height: 1.42; color: var(--peach); margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,234,211,.22); }
 </style>
 </head>
 <body>
@@ -259,6 +266,7 @@
       </div>
     </div>
 
+    <div class="fim">
     <div class="nota">
       <p class="eyebrow">DEMANDA DA ANA</p>
       <h3>Orçamento para a <em>gestão do YouTube</em> do restaurante.</h3>
@@ -266,11 +274,27 @@
         <li>Criação do canal</li>
         <li>Shorts feitos com o material dos Reels</li>
         <li>Cortes das visitas de influenciadores</li>
-        <li>Aceitar collabs de vídeos de influenciadores já feitos</li>
+        <li>Collabs em vídeos de influenciadores já feitos</li>
       </ul>
     </div>
-
-    <p class="ctx"><b>Novembro:</b> o faturamento caiu. Na leitura da cliente e da agência, a queda está muito ligada às chuvas, que caíram justamente nos fins de semana.</p>
+      <div class="cols destaque fatb">
+        <div>
+          <p class="eyebrow">FATURAMENTO</p>
+          <div class="fat">
+            <div class="fl"><span class="mes">Outubro de 2026</span><span class="tg">iFood R$ 58.304</span></div>
+            <div class="fv">R$ 513.167 <small>112% da meta mínima</small></div>
+            <div class="fb stk"><i class="if" style="width:11.4%"></i><i class="ot" style="width:88.6%"></i></div>
+          </div>
+          <div class="fat">
+            <div class="fl"><span class="mes">Novembro de 2026</span><span class="tg">iFood R$ 54.199</span></div>
+            <div class="fv">R$ 452.412 <small>−11,8% sobre outubro</small></div>
+            <div class="fb stk" style="width:88.2%"><i class="if" style="width:12%"></i><i class="ot" style="width:88%"></i></div>
+          </div>
+          <p class="leg"><span class="sw if"></span>iFood <span class="sw ot"></span>Demais formas de recebimento</p>
+          <p class="metas"><b>Novembro:</b> 98% da meta mínima (R$ 460.000). Na leitura da cliente e da agência, a queda veio das chuvas, que caíram justamente nos fins de semana.</p>
+        </div>
+      </div>
+    </div>
   </main>
 
   <div class="foot"><span>FAZ · Ata de reunião</span><span>Enchendo Linguiça · 11/12/2026</span></div>
