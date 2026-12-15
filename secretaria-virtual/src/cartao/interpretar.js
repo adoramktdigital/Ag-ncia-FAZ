@@ -50,14 +50,17 @@ function esquema(categorias) {
   };
 }
 
-function instrucoes({ categorias, hojeData, quem, faturaAberta }) {
+function instrucoes({ categorias, hojeData, quem, faturaAberta, regras = [] }) {
   const lista = categorias.map((c) => `- ${c.categoria} (${c.grupo})${c.palavras_chave ? `: ${c.palavras_chave}` : ""}`).join("\n");
+  const conhecidos = regras.length
+    ? `\n\nNomes de fatura já conhecidos (se o nome contém o padrão, use essa categoria):\n${regras.map((r) => `- "${r.padrao}" → ${r.categoria}`).join("\n")}`
+    : "";
   return `Você organiza os gastos de cartão de crédito de um casal pelo WhatsApp. Cada mensagem é de uma das duas pessoas contando um gasto que acabou de fazer no cartão, mandando um print (da fatura, do app do banco ou de um comprovante) ou pedindo o resumo.
 
 Hoje é ${hojeData}. Quem mandou: ${quem}. A fatura aberta agora vence em ${faturaAberta} (AAAA-MM).
 
 Categorias (nome e tipo), com palavras que ajudam a reconhecer:
-${lista}
+${lista}${conhecidos}
 
 Regras:
 - Uma mensagem pode ter vários gastos; devolva um item para cada.
@@ -73,7 +76,7 @@ Regras:
  * @param {{ texto?: string, imagem?: { base64: string, mime: string }, categorias: object[], hojeData: string, quem: string, faturaAberta: string }} p
  * @returns {Promise<{ intencao: string, lancamentos: object[], observacao: string, viaIA: boolean }>}
  */
-export async function interpretar({ texto = "", imagem = null, categorias, hojeData, quem, faturaAberta }) {
+export async function interpretar({ texto = "", imagem = null, categorias, hojeData, quem, faturaAberta, regras = [] }) {
   if (!temIA()) {
     if (imagem) return { intencao: "outro", lancamentos: [], observacao: "Para ler prints eu preciso da IA ligada (chave da API do Claude).", viaIA: false };
     return { intencao: "registrar", lancamentos: entenderSemIA(texto, categorias), observacao: "", viaIA: false };
@@ -92,7 +95,7 @@ export async function interpretar({ texto = "", imagem = null, categorias, hojeD
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: esquema(nomes) } },
-    system: instrucoes({ categorias, hojeData, quem, faturaAberta }),
+    system: instrucoes({ categorias, hojeData, quem, faturaAberta, regras }),
     messages: [{ role: "user", content: conteudo }],
   });
 

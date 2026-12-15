@@ -5,7 +5,7 @@
 //   AAAA-MM = mês do vencimento da fatura (padrão: a fatura que acabou de fechar).
 // Gera "<arquivo>-classificada.csv" ao lado do original, pronto para o painel financeiro.
 import fs from "node:fs";
-import { lerLancamentos, lerCategorias, lerConfigCartao } from "../src/cartao/index.js";
+import { lerLancamentos, lerCategorias, lerConfigCartao, lerRegras } from "../src/cartao/index.js";
 import { lerCsvFatura, conciliar, faturaDaCompra, somarMeses, mapaDeGrupos, grupoDa, reais } from "../src/cartao/regras.js";
 import { hoje } from "../src/util/datas.js";
 
@@ -15,11 +15,11 @@ if (!arquivo) {
   process.exit(1);
 }
 
-const [cfg, lancamentos, categorias] = await Promise.all([lerConfigCartao(), lerLancamentos(), lerCategorias()]);
+const [cfg, lancamentos, categorias, regras] = await Promise.all([lerConfigCartao(), lerLancamentos(), lerCategorias(), lerRegras()]);
 const cartao = { melhorDia: Number(cfg.melhor_dia_compra) || 8, diaVencimento: Number(cfg.dia_vencimento) || 15 };
 const fatura = faturaArg || somarMeses(faturaDaCompra(hoje(), cartao), -1);
 const linhas = lerCsvFatura(fs.readFileSync(arquivo, "utf8"));
-const { linhas: resultado, naoEncontrados } = conciliar(linhas, lancamentos, fatura, categorias);
+const { linhas: resultado, naoEncontrados } = conciliar(linhas, lancamentos, fatura, categorias, regras);
 const mapa = mapaDeGrupos(categorias);
 
 const csv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;

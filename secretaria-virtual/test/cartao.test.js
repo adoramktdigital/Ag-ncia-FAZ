@@ -118,6 +118,15 @@ test("painel soma por tipo, conta fixos que faltam e calcula o ritmo", () => {
   assert.deepEqual(regras.alertasCruzados(45, 72), [50, 70]);
 });
 
+test("regras de classificação: o padrão mais longo vence", () => {
+  const regras = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*FRIOPECA", categoria: "Carro de leilão: peças" }];
+  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", regras), "Carro de leilão: peças");
+  assert.equal(regras.categoriaPorRegra("mercadolivre*easyshop", regras), "Compras pessoais");
+  assert.equal(regras.categoriaPorRegra("PADARIA", regras), "");
+  const { linhas } = regras.conciliar([{ data: "2026-12-01", descricao: "MERCADOLIVRE*FRIOPECA 2/10", valor: 322.95 }], [], "2027-01", [], regras);
+  assert.equal(linhas[0].categoria, "Carro de leilão: peças");
+});
+
 test("conciliação casa a fatura exportada com o que foi descrito", () => {
   const cats = regras.CATEGORIAS_PADRAO.map(([categoria, grupo, palavras_chave]) => ({ categoria, grupo, palavras_chave }));
   const lancs = [

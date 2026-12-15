@@ -16,7 +16,7 @@ import { interpretar } from "./interpretar.js";
 import {
   CATEGORIAS_PADRAO, GRUPO_A_CLASSIFICAR, normalizarLancamento, montarLancamento, faturaDaCompra,
   resumoDaFatura, textoDoPainel, resumoEmUmaLinha, alertasCruzados, mapaDeGrupos, grupoDa,
-  reais, reaisCurto, somarMeses, valorNaFatura, parcelaNaFatura,
+  reais, reaisCurto, somarMeses, valorNaFatura, parcelaNaFatura, categoriaPorRegra,
 } from "./regras.js";
 
 // ---------- Planilha ----------
@@ -26,6 +26,8 @@ export const ESTRUTURA_CARTAO = {
     "valor_total", "parcelas", "parcela_inicial", "valor_parcela", "fatura_inicial", "origem", "mensagem", "situacao"],
   Cartao_Categorias: ["categoria", "grupo", "palavras_chave"],
   Cartao_Fixos: ["descricao", "categoria", "valor_estimado", "palavras_chave"],
+  // Regras de classificação: nome na fatura (ou parte dele) -> categoria. Ex.: "CSPHONE" -> "Celular".
+  Cartao_Regras: ["padrao", "categoria", "observacao"],
   Cartao_Pessoas: ["nome", "telefone", "ultima_mensagem"],
   Cartao_Config: ["chave", "valor", "explicacao"],
 };
@@ -88,6 +90,10 @@ export async function lerCategorias() {
   return linhas.length ? linhas : CATEGORIAS_PADRAO.map(([categoria, grupo, palavras_chave]) => ({ categoria, grupo, palavras_chave }));
 }
 
+export async function lerRegras() {
+  return (await ler("Cartao_Regras").catch(() => [])).filter((r) => r.padrao && r.categoria);
+}
+
 export async function lerLancamentos() {
   return (await ler("Cartao_Lancamentos")).map(normalizarLancamento);
 }
@@ -107,13 +113,13 @@ export async function pessoaDoCartao(telefone) {
 
 /** Monta tudo o que é preciso para calcular o painel de hoje. */
 async function contexto() {
-  const [cfg, categorias, lancamentos, fixos, pessoas] = await Promise.all([
-    lerConfigCartao(), lerCategorias(), lerLancamentos(), ler("Cartao_Fixos"), lerPessoas(),
+  const [cfg, categorias, lancamentos, fixos, pessoas, regras] = await Promise.all([
+    lerConfigCartao(), lerCategorias(), lerLancamentos(), ler("Cartao_Fixos"), lerPessoas(), lerRegras(),
   ]);
   const cartao = parametrosDoCartao(cfg);
   const hojeData = hoje();
   const fatura = faturaDaCompra(hojeData, cartao);
-  return { cfg, categorias, lancamentos, fixos: fixos.filter((f) => f.descricao), pessoas, cartao, hojeData, fatura };
+  return { cfg, categorias, lancamentos, fixos: fixos.filter((f) => f.descricao), pessoas, regras, cartao, hojeData, fatura };
 }
 
 function resumo(ctx, fatura = ctx.fatura, lancamentos = ctx.lancamentos) {
@@ -261,7 +267,7 @@ export async function tratarMensagemCartao({ pessoa, telefone, textos, midias = 
   try {
     entendido = await interpretar({
       texto, imagem, categorias: ctx.categorias, hojeData: ctx.hojeData,
-      quem: pessoa.nome || "", faturaAberta: ctx.fatura,
+      quem: pessoa.nome || "", faturaAberta: ctx.fatura, regras: ctx.regras,
     });
   } catch (e) {
     console.error("[Cartão] erro ao interpretar:", e);
@@ -283,6 +289,9 @@ export async function tratarMensagemCartao({ pessoa, telefone, textos, midias = 
   for (const [i, item] of entendido.lancamentos.entries()) {
     const l = montarLancamento(item, { cartao: ctx.cartao, hojeData: ctx.hojeData });
     if (!nomesCategorias.has(SEM_ACENTO(l.categoria))) l.categoria = "Outros";
+    // Nome da fatura conhecido nas regras: a regra manda (vale para prints e nomes de loja).
+    const porRegra = l.estabelecimento ? categoriaPorRegra(l.estabelecimento, ctx.regras) : "";
+    if (porRegra && nomesCategorias.has(SEM_ACENTO(porRegra))) l.categoria = ctx.categorias.find((c) => SEM_ACENTO(c.categoria) === SEM_ACENTO(porRegra)).categoria;
     const linha = {
       id: entendido.lancamentos.length > 1 ? `L${base}${i.toString(36).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}` : novoId(),
       registrado_em: agora,

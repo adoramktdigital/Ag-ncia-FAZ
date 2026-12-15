@@ -178,6 +178,21 @@ export function categoriaPorPalavras(texto, categorias) {
   return melhor?.categoria || "";
 }
 
+/**
+ * Regras de classificação (aba Cartao_Regras, a mesma ideia das regras do painel financeiro):
+ * se o nome na fatura contém o `padrao`, a compra vai para a `categoria`. Vence o padrão mais longo.
+ */
+export function categoriaPorRegra(texto, regras = []) {
+  const t = SEM_ACENTO(texto).replace(/\s+/g, " ");
+  let melhor = null;
+  for (const r of regras) {
+    const padrao = SEM_ACENTO(r.padrao).replace(/\s+/g, " ").trim();
+    if (padrao.length < 3 || !r.categoria) continue;
+    if (t.includes(padrao) && (!melhor || padrao.length > melhor.tamanho)) melhor = { categoria: String(r.categoria).trim(), tamanho: padrao.length };
+  }
+  return melhor?.categoria || "";
+}
+
 // ---------- Entendimento sem IA ----------
 
 /**
@@ -375,7 +390,7 @@ export function alertasCruzados(antes, depois, faixas = [50, 70, 90, 100]) {
  * mesmo valor (diferença de até R$ 0,05) e data próxima (até 4 dias) na primeira parcela;
  * nas parcelas seguintes, o valor da parcela e o número da parcela quando a fatura informa.
  */
-export function conciliar(linhasFatura, lancamentos, fatura, categorias = []) {
+export function conciliar(linhasFatura, lancamentos, fatura, categorias = [], regras = []) {
   const usados = new Set();
   const candidatos = lancamentos
     .map((l) => ({ l, valor: valorNaFatura(l, fatura), parcela: parcelaNaFatura(l, fatura) }))
@@ -405,7 +420,7 @@ export function conciliar(linhasFatura, lancamentos, fatura, categorias = []) {
       usados.add(melhor.c.l.id);
       return { ...linha, valor, situacao: "conciliado", lancamento: melhor.c.l, categoria: melhor.c.l.categoria };
     }
-    const sugestao = categoriaPorPalavras(linha.descricao, categorias);
+    const sugestao = categoriaPorRegra(linha.descricao, regras) || categoriaPorPalavras(linha.descricao, categorias);
     return { ...linha, valor, situacao: sugestao ? "sugerido" : "a classificar", lancamento: null, categoria: sugestao };
   });
 
