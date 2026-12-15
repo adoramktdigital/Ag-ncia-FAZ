@@ -119,11 +119,11 @@ test("painel soma por tipo, conta fixos que faltam e calcula o ritmo", () => {
 });
 
 test("regras de classificação: o padrão mais longo vence", () => {
-  const regras = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*FRIOPECA", categoria: "Carro de leilão: peças" }];
-  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", regras), "Carro de leilão: peças");
-  assert.equal(regras.categoriaPorRegra("mercadolivre*easyshop", regras), "Compras pessoais");
-  assert.equal(regras.categoriaPorRegra("PADARIA", regras), "");
-  const { linhas } = regras.conciliar([{ data: "2026-12-01", descricao: "MERCADOLIVRE*FRIOPECA 2/10", valor: 322.95 }], [], "2027-01", [], regras);
+  const lista = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*FRIOPECA", categoria: "Carro de leilão: peças" }];
+  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", lista), "Carro de leilão: peças");
+  assert.equal(regras.categoriaPorRegra("mercadolivre*easyshop", lista), "Compras pessoais");
+  assert.equal(regras.categoriaPorRegra("PADARIA", lista), "");
+  const { linhas } = regras.conciliar([{ data: "2026-12-01", descricao: "MERCADOLIVRE*FRIOPECA 2/10", valor: 322.95 }], [], "2027-01", [], lista);
   assert.equal(linhas[0].categoria, "Carro de leilão: peças");
 });
 
