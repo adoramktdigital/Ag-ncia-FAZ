@@ -365,7 +365,7 @@ export function textoDoPainel(r, { novidades = [], titulo = "💳 *Cartão*" } =
     linhas.push(`Parcelas de compras antigas nesta fatura: ${reais(r.deParcelasAntigas)}`);
   }
   if (r.fixosQueFaltam.length) {
-    linhas.push(`Fixos que ainda não caíram: ${r.fixosQueFaltam.map((f) => `${f.descricao} ~${reaisCurto(f.valor)}`).join(", ")}`);
+    linhas.push(`Fixos que ainda não caíram: ${r.fixosQueFaltam.map((f) => (f.valor > 0 ? `${f.descricao} ~${reaisCurto(f.valor)}` : f.descricao)).join(", ")}`);
   }
   if (r.proxima.jaComprometido > 0) {
     linhas.push(`A próxima fatura já tem ${reais(r.proxima.jaComprometido)} em parcelas.`);
