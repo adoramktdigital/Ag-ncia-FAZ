@@ -197,7 +197,9 @@ export function categoriaPorRegra(texto, regras = []) {
     // O espaço no fim faz parte da regra: "BAR " não pega "BARBEARIA".
     const padrao = SEM_ACENTO(r.padrao).replace(/\s+/g, " ").replace(/^ /, "");
     if (padrao.replace(/[*\s]/g, "").length < 2 || !r.categoria) continue;
-    const re = new RegExp(padrao.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*"));
+    // Número na ponta da regra não vale no meio de outro número: "99*" (a 99) não pega "58999470".
+    const corpo = padrao.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+    const re = new RegExp(`${/^\d/.test(padrao) ? "(?<!\\d)" : ""}${corpo}${/\d$/.test(padrao) ? "(?!\\d)" : ""}`);
     if (re.test(t)) achada = String(r.categoria).trim();
   }
   return achada;

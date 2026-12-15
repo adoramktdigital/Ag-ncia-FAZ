@@ -128,6 +128,9 @@ test("regras de classificação: curinga e a regra de baixo vence", () => {
   const espaco = [{ padrao: "BAR ", categoria: "Alimentação Fora" }, { padrao: "BARBEARIA", categoria: "Cuidados Pessoais" }];
   assert.equal(regras.categoriaPorRegra("BAR DO ZE", espaco.slice(0, 1)), "Alimentação Fora");
   assert.equal(regras.categoriaPorRegra("BARBEARIA DO ZE", espaco.slice(0, 1)), "");
+  const noventaENove = [{ padrao: "99*", categoria: "Transporte" }];
+  assert.equal(regras.categoriaPorRegra("99*POP", noventaENove), "Transporte");
+  assert.equal(regras.categoriaPorRegra("PROPIG *58999470 CRIST", noventaENove), "");
   const { linhas } = regras.conciliar([{ data: "2026-12-01", descricao: "MERCADOLIVRE*FRIOPECA 2/10", valor: 322.95 }], [], "2027-01", [], lista);
   assert.equal(linhas[0].categoria, "Peças de Carros");
 });
