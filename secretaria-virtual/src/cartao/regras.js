@@ -179,18 +179,21 @@ export function categoriaPorPalavras(texto, categorias) {
 }
 
 /**
- * Regras de classificação (aba Cartao_Regras, a mesma ideia das regras do painel financeiro):
- * se o nome na fatura contém o `padrao`, a compra vai para a `categoria`. Vence o padrão mais longo.
+ * Regras de classificação (aba Cartao_Regras), iguais às do painel financeiro:
+ * se a descrição contém o `padrao`, a compra vai para a `categoria`. `*` é curinga
+ * ("MERCADOLIVRE*PECA" pega "MERCADOLIVRE*AUTOPECAS"). Quando mais de uma regra bate,
+ * vale a de baixo: regras novas entram no fim e têm prioridade.
  */
 export function categoriaPorRegra(texto, regras = []) {
   const t = SEM_ACENTO(texto).replace(/\s+/g, " ");
-  let melhor = null;
+  let achada = "";
   for (const r of regras) {
     const padrao = SEM_ACENTO(r.padrao).replace(/\s+/g, " ").trim();
-    if (padrao.length < 3 || !r.categoria) continue;
-    if (t.includes(padrao) && (!melhor || padrao.length > melhor.tamanho)) melhor = { categoria: String(r.categoria).trim(), tamanho: padrao.length };
+    if (padrao.replace(/\*/g, "").length < 2 || !r.categoria) continue;
+    const re = new RegExp(padrao.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*"));
+    if (re.test(t)) achada = String(r.categoria).trim();
   }
-  return melhor?.categoria || "";
+  return achada;
 }
 
 // ---------- Entendimento sem IA ----------

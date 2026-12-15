@@ -118,8 +118,10 @@ test("painel soma por tipo, conta fixos que faltam e calcula o ritmo", () => {
   assert.deepEqual(regras.alertasCruzados(45, 72), [50, 70]);
 });
 
-test("regras de classificação: o padrão mais longo vence", () => {
-  const lista = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*FRIOPECA", categoria: "Carro de leilão: peças" }];
+test("regras de classificação: curinga e a regra de baixo vence", () => {
+  const lista = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*PECA", categoria: "Carro de leilão: peças" }];
+  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*AUTOPECAS", lista), "Carro de leilão: peças");
+  assert.equal(regras.categoriaPorRegra("BRASA", [{ padrao: "brasa", categoria: "A" }, { padrao: "BRASA", categoria: "B" }]), "B");
   assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", lista), "Carro de leilão: peças");
   assert.equal(regras.categoriaPorRegra("mercadolivre*easyshop", lista), "Compras pessoais");
   assert.equal(regras.categoriaPorRegra("PADARIA", lista), "");

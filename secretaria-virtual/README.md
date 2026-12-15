@@ -256,7 +256,7 @@ Também dá para mandar o **print** do app do banco ou da fatura: a secretária 
 | `Cartao_Config` | `teto_fatura` (padrão 15000), `dia_vencimento` (15), `melhor_dia_compra` (dia em que o cartão vira: compras a partir dele caem na fatura seguinte; no C6 é um dia antes do "melhor dia de compra" do app, ou seja, dia 8), `alertas` (50,70,90,100) e `avisar_o_outro`. Teto diferente num mês: crie `teto_2027-02` |
 | `Cartao_Categorias` | Categorias, o **grupo** (tipo) de cada uma e palavras-chave. Vem preenchida; ajuste para bater com o painel financeiro de vocês |
 | `Cartao_Fixos` | Contas fixas que caem no cartão (Light, TIM...) com o valor médio. Enquanto não aparecem na fatura, o painel mostra "com os fixos que ainda vão cair" |
-| `Cartao_Regras` | Regras de classificação, como as do painel financeiro: `padrao` (o nome como aparece na fatura, ou parte dele, ex.: `CSPHONE`) e a `categoria`. Compras de print e linhas da fatura com esse nome já entram classificadas |
+| `Cartao_Regras` | Regras de classificação, como as do painel financeiro: `padrao` (o nome como aparece na fatura, ou parte dele, ex.: `CSPHONE`) e a `categoria`. Compras de print e linhas da fatura com esse nome já entram classificadas. Funciona como no painel financeiro: `*` é curinga e, quando mais de uma regra bate, vale a de baixo |
 | `Cartao_Lancamentos` | Um lançamento por compra. Parcelada é uma linha só: `parcelas`, `parcela_inicial` e `fatura_inicial` (mês do vencimento, ex.: 2027-01) dizem em quais faturas ela cai. Pode lançar ou corrigir à mão. `situacao = cancelado` tira do cálculo |
 
 3. Crie o template **`cartao_resumo`** (categoria Utilidade, Português BR). Ele é usado no painel para quem não mandou mensagem nas últimas 24h (regra da Meta):
