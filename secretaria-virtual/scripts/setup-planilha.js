@@ -52,7 +52,7 @@ if (config.ligado("cartao")) {
   }
   if (!(await lerTabela("Cartao_Fixos", planilha)).length) {
     for (const [descricao, palavras_chave] of [["Light", "light"], ["TIM", "tim"]]) {
-      await adicionarLinha("Cartao_Fixos", { descricao, categoria: "Contas da casa", valor_estimado: "", palavras_chave }, planilha);
+      await adicionarLinha("Cartao_Fixos", { descricao, categoria: "Contas Básicas", valor_estimado: "", palavras_chave }, planilha);
     }
   }
   console.log("Cartão: preencha a aba Cartao_Pessoas (nome e WhatsApp de quem usa o cartão) e o valor médio dos fixos em Cartao_Fixos.");

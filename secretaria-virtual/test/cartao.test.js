@@ -10,7 +10,7 @@ const abas = {
   Conversas: [],
   Cartao_Lancamentos: [],
   Cartao_Categorias: [],
-  Cartao_Fixos: [{ descricao: "Light", categoria: "Contas da casa", valor_estimado: "R$ 400,00", palavras_chave: "light" }],
+  Cartao_Fixos: [{ descricao: "Light", categoria: "Contas Básicas", valor_estimado: "R$ 400,00", palavras_chave: "light" }],
   Cartao_Pessoas: [
     { nome: "Rapha", telefone: "21 98888-1111" },
     { nome: "Jéssica", telefone: "21 97777-2222" },
@@ -83,10 +83,10 @@ test("parcelas caem uma por fatura, inclusive compras antigas vindas do print", 
 test("entende mensagens simples sem IA", () => {
   const cats = regras.CATEGORIAS_PADRAO.map(([categoria, grupo, palavras_chave]) => ({ categoria, grupo, palavras_chave }));
   const [a] = regras.entenderSemIA("230 mercado", cats);
-  assert.equal(a.valor, 230); assert.equal(a.parcelas, 1); assert.equal(a.categoria, "Mercado");
+  assert.equal(a.valor, 230); assert.equal(a.parcelas, 1); assert.equal(a.categoria, "Alimentação");
   const [b] = regras.entenderSemIA("R$ 1.200,50 oficina do carro em 3x", cats);
   assert.equal(b.valor, 1200.5); assert.equal(b.parcelas, 3); assert.equal(b.valor_e_parcela, false);
-  assert.equal(b.categoria, "Carro de leilão: oficina");
+  assert.equal(b.categoria, "Serviços de Oficina");
   const [c] = regras.entenderSemIA("3x de 150 farmácia", cats);
   assert.equal(c.valor, 150); assert.equal(c.parcelas, 3); assert.equal(c.valor_e_parcela, true);
   const l = regras.montarLancamento(c, { cartao, hojeData: "2026-12-15" });
@@ -97,10 +97,10 @@ test("entende mensagens simples sem IA", () => {
 test("painel soma por tipo, conta fixos que faltam e calcula o ritmo", () => {
   const cats = regras.CATEGORIAS_PADRAO.map(([categoria, grupo, palavras_chave]) => ({ categoria, grupo, palavras_chave }));
   const lancs = [
-    { id: "1", quem: "Rapha", descricao: "Mercado", categoria: "Mercado", valor_total: "3000", fatura_inicial: "2027-01" },
-    { id: "2", quem: "Jéssica", descricao: "Restaurante", categoria: "Alimentação fora de casa", valor_total: "1500", fatura_inicial: "2027-01" },
-    { id: "3", quem: "Rapha", descricao: "TIM", estabelecimento: "TIM SA", categoria: "Contas da casa", valor_total: "200", fatura_inicial: "2027-01" },
-    { id: "4", quem: "Rapha", descricao: "Pneus", categoria: "Carro de leilão: peças", valor_parcela: "500", parcelas: "4", parcela_inicial: "2", fatura_inicial: "2026-12" },
+    { id: "1", quem: "Rapha", descricao: "Mercado", categoria: "Alimentação", valor_total: "3000", fatura_inicial: "2027-01" },
+    { id: "2", quem: "Jéssica", descricao: "Restaurante", categoria: "Alimentação Fora", valor_total: "1500", fatura_inicial: "2027-01" },
+    { id: "3", quem: "Rapha", descricao: "TIM", estabelecimento: "TIM SA", categoria: "Contas Básicas", valor_total: "200", fatura_inicial: "2027-01" },
+    { id: "4", quem: "Rapha", descricao: "Pneus", categoria: "Peças de Carros", valor_parcela: "500", parcelas: "4", parcela_inicial: "2", fatura_inicial: "2026-12" },
   ].map(regras.normalizarLancamento);
   const fixos = [{ descricao: "Light", valor_estimado: "400", palavras_chave: "light" }, { descricao: "TIM", valor_estimado: "200", palavras_chave: "tim" }];
   const r = regras.resumoDaFatura({ lancamentos: lancs, categorias: cats, fixos, cartao, fatura: "2027-01", hojeData: "2026-12-21", teto: 15000 });
@@ -113,28 +113,31 @@ test("painel soma por tipo, conta fixos que faltam e calcula o ritmo", () => {
   assert.equal(r.proxima.jaComprometido, 500); // parcela 4/4 do pneu
   const texto = regras.textoDoPainel(r);
   assert.match(texto, /35% do teto/);
-  assert.match(texto, /Carros de leilão: R\$ 500,00/);
+  assert.match(texto, /Reparo de Lotes: R\$ 500,00/);
   assert.match(texto, /Fixos que ainda não caíram: Light/);
   assert.deepEqual(regras.alertasCruzados(45, 72), [50, 70]);
 });
 
 test("regras de classificação: curinga e a regra de baixo vence", () => {
-  const lista = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*PECA", categoria: "Carro de leilão: peças" }];
-  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*AUTOPECAS", lista), "Carro de leilão: peças");
+  const lista = [{ padrao: "MERCADOLIVRE", categoria: "Compras pessoais" }, { padrao: "MERCADOLIVRE*PECA", categoria: "Peças de Carros" }];
+  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*AUTOPECAS", lista), "Peças de Carros");
   assert.equal(regras.categoriaPorRegra("BRASA", [{ padrao: "brasa", categoria: "A" }, { padrao: "BRASA", categoria: "B" }]), "B");
-  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", lista), "Carro de leilão: peças");
+  assert.equal(regras.categoriaPorRegra("MERCADOLIVRE*FRIOPECA", lista), "Peças de Carros");
   assert.equal(regras.categoriaPorRegra("mercadolivre*easyshop", lista), "Compras pessoais");
   assert.equal(regras.categoriaPorRegra("PADARIA", lista), "");
+  const espaco = [{ padrao: "BAR ", categoria: "Alimentação Fora" }, { padrao: "BARBEARIA", categoria: "Cuidados Pessoais" }];
+  assert.equal(regras.categoriaPorRegra("BAR DO ZE", espaco.slice(0, 1)), "Alimentação Fora");
+  assert.equal(regras.categoriaPorRegra("BARBEARIA DO ZE", espaco.slice(0, 1)), "");
   const { linhas } = regras.conciliar([{ data: "2026-12-01", descricao: "MERCADOLIVRE*FRIOPECA 2/10", valor: 322.95 }], [], "2027-01", [], lista);
-  assert.equal(linhas[0].categoria, "Carro de leilão: peças");
+  assert.equal(linhas[0].categoria, "Peças de Carros");
 });
 
 test("conciliação casa a fatura exportada com o que foi descrito", () => {
   const cats = regras.CATEGORIAS_PADRAO.map(([categoria, grupo, palavras_chave]) => ({ categoria, grupo, palavras_chave }));
   const lancs = [
-    { id: "L1", data_compra: "2026-12-12", descricao: "Peça do Gol do leilão", categoria: "Carro de leilão: peças", valor_total: "389,90", fatura_inicial: "2027-01" },
-    { id: "L2", data_compra: "2026-11-02", descricao: "Geladeira", categoria: "Casa e manutenção", valor_parcela: "250", parcelas: "10", parcela_inicial: "1", fatura_inicial: "2026-11" },
-    { id: "L3", data_compra: "2026-12-20", descricao: "Jantar", categoria: "Alimentação fora de casa", valor_total: "180", fatura_inicial: "2027-01" },
+    { id: "L1", data_compra: "2026-12-12", descricao: "Peça do Gol do leilão", categoria: "Peças de Carros", valor_total: "389,90", fatura_inicial: "2027-01" },
+    { id: "L2", data_compra: "2026-11-02", descricao: "Geladeira", categoria: "Moradia", valor_parcela: "250", parcelas: "10", parcela_inicial: "1", fatura_inicial: "2026-11" },
+    { id: "L3", data_compra: "2026-12-20", descricao: "Jantar", categoria: "Alimentação Fora", valor_total: "180", fatura_inicial: "2027-01" },
   ].map(regras.normalizarLancamento);
   const csv = "data;lançamento;valor\n12/12/2026;MERCPAGO*JOSEAUTOPECAS;389,90\n02/11/2026;MAGAZINE LUIZA 3/10;250,00\n22/12/2026;DROGARIA RAIA;45,00\n05/12/2026;PAGAMENTO RECEBIDO;-3000,00";
   const linhas = regras.lerCsvFatura(csv);
@@ -143,7 +146,7 @@ test("conciliação casa a fatura exportada com o que foi descrito", () => {
   assert.equal(r[0].lancamento.id, "L1");
   assert.equal(r[1].lancamento.id, "L2");
   assert.equal(r[2].situacao, "sugerido");
-  assert.equal(r[2].categoria, "Farmácia e saúde");
+  assert.equal(r[2].categoria, "Saúde e Educação");
   assert.deepEqual(naoEncontrados.map((l) => l.id), ["L3"]);
   // CSV do Nubank (vírgula e ponto decimal)
   assert.deepEqual(regras.lerCsvFatura("date,title,amount\n2026-12-14,Ifood,52.30"), [{ data: "2026-12-14", descricao: "Ifood", valor: 52.3 }]);
@@ -158,7 +161,7 @@ test("gasto mandado no WhatsApp é registrado e responde com o percentual", asyn
   const l = abas.Cartao_Lancamentos[0];
   assert.equal(l.quem, "Rapha");
   assert.equal(l.valor_total, 230);
-  assert.equal(l.categoria, "Mercado");
+  assert.equal(l.categoria, "Alimentação");
   assert.equal(l.data_compra, hoje());
   const resposta = textosPara(RAPHA).at(-1);
   assert.match(resposta, /Anotado, Rapha/);
@@ -188,10 +191,10 @@ test("desfazer, recategorizar e comandos", async () => {
   mandar(RAPHA, "45 coisa estranha");
   await esperar();
   const id = abas.Cartao_Lancamentos.at(-1).id;
-  assert.match(textosPara(RAPHA).at(-1), new RegExp(`${id} = Mercado`));
-  mandar(RAPHA, `${id} = farmacia`);
+  assert.match(textosPara(RAPHA).at(-1), new RegExp(`${id} = Alimentação`));
+  mandar(RAPHA, `${id} = saude`);
   await esperar();
-  assert.equal(abas.Cartao_Lancamentos.at(-1).categoria, "Farmácia e saúde");
+  assert.equal(abas.Cartao_Lancamentos.at(-1).categoria, "Saúde e Educação");
   mandar(RAPHA, "desfazer");
   await esperar();
   assert.equal(abas.Cartao_Lancamentos.at(-1).situacao, "cancelado");
@@ -227,7 +230,7 @@ test("print da fatura é lido pela IA e as parcelas entram", async () => {
         id: "msg", type: "message", role: "assistant", model: "x", stop_reason: "end_turn", stop_sequence: null,
         usage: { input_tokens: 1, output_tokens: 1 },
         content: [{ type: "text", text: JSON.stringify({ intencao: "registrar", observacao: "", lancamentos: [
-          { descricao: "Pneus", estabelecimento: "PNEUSTORE", valor: 250, valor_e_parcela: true, parcelas: 6, parcela_atual: 2, data: "2026-11-20", fatura: "2027-01", categoria: "Carro de leilão: peças" },
+          { descricao: "Pneus", estabelecimento: "PNEUSTORE", valor: 250, valor_e_parcela: true, parcelas: 6, parcela_atual: 2, data: "2026-11-20", fatura: "2027-01", categoria: "Peças de Carros" },
         ] }) }],
       }));
     });

@@ -3,7 +3,7 @@
 // só mensagens simples ("120 mercado", "450 oficina 3x").
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "../config.js";
-import { entenderSemIA } from "./regras.js";
+import { entenderSemIA, CATEGORIA_A_CLASSIFICAR } from "./regras.js";
 
 let clienteClaude;
 function claude() {
@@ -65,8 +65,9 @@ ${lista}${conhecidos}
 Regras:
 - Uma mensagem pode ter vários gastos; devolva um item para cada.
 - "à vista" ou sem menção de parcelas = 1 parcela. "3x", "em 3 vezes", "parcelado em 3" = 3 parcelas. "3x de 150" = valor 150 com valor_e_parcela true.
-- Escolha a categoria pelo que foi comprado, não pelo nome da loja: peça para carro de leilão vai em "Carro de leilão: peças", mesmo comprada num site genérico. Use "Outros" só quando não der para saber.
-- Contas fixas que caem no cartão (Light, TIM, internet, streaming) vão em "Contas da casa" ou "Assinaturas".
+- Escolha a categoria pelo que foi comprado, não pelo nome da loja. O casal compra e conserta carros de leilão ("lotes"): peça para esses carros vai em "Peças de Carros" e oficina, mecânico ou funilaria em "Serviços de Oficina", mesmo quando comprado num site genérico. Use "A Classificar" só quando não der para saber.
+- Contas fixas que caem no cartão (Light, TIM, internet, gás) vão em "Contas Básicas"; streaming e apps em "Assinaturas".
+- Pagamentos da fatura ("Pagamento Fatura", "Inclusão de Pagamento") não são gastos: não registre.
 - Print de fatura ou do app do banco: registre cada compra que aparece, com o nome como está na fatura em "estabelecimento", a parcela atual ("3/10" = parcela_atual 3, parcelas 10, valor = valor da parcela com valor_e_parcela true) e fatura = ${faturaAberta}, salvo se o print mostrar outro vencimento. Ignore pagamentos, créditos, estornos, IOF isolado e totais.
 - Se a mensagem não for sobre gasto (um "bom dia", uma pergunta), use intencao "outro" e lancamentos vazio.
 - Nunca invente valor. Se faltar o valor, não registre e explique em observacao.`;
@@ -83,7 +84,7 @@ export async function interpretar({ texto = "", imagem = null, categorias, hojeD
   }
 
   const nomes = [...new Set(categorias.map((c) => String(c.categoria).trim()).filter(Boolean))];
-  if (!nomes.includes("Outros")) nomes.push("Outros");
+  if (!nomes.includes(CATEGORIA_A_CLASSIFICAR)) nomes.push(CATEGORIA_A_CLASSIFICAR);
 
   const conteudo = [];
   if (imagem) conteudo.push({ type: "image", source: { type: "base64", media_type: imagem.mime, data: imagem.base64 } });

@@ -10,25 +10,31 @@ import { normalizarData, diasEntre, somarDias } from "../util/datas.js";
 
 export const GRUPO_A_CLASSIFICAR = "A classificar";
 
-/** Categorias e grupos iniciais. Ficam na aba Cartao_Categorias e podem ser editados lá. */
+/** Categoria usada quando não dá para saber o que foi a compra. */
+export const CATEGORIA_A_CLASSIFICAR = "A Classificar";
+
+/**
+ * Categorias (subcategorias do painel financeiro) e o grupo (categoria-mãe) de cada uma.
+ * Ficam na aba Cartao_Categorias e podem ser editadas lá. As palavras-chave só ajudam a
+ * entender mensagens livres sem IA; o nome da fatura é classificado pela aba Cartao_Regras.
+ */
 export const CATEGORIAS_PADRAO = [
-  // [categoria, grupo, palavras-chave (para reconhecer sem IA e na conciliação da fatura)]
-  ["Contas da casa", "Custo fixo", "light, enel, tim, claro, vivo, oi , net, internet, gás, naturgy, condomínio, água, cedae, sky"],
-  ["Assinaturas", "Custo fixo", "netflix, spotify, amazon prime, disney, globoplay, max, youtube, apple.com, icloud, google one, assinatura"],
-  ["Mercado", "Essencial", "mercado, supermercado, zona sul, mundial, guanabara, prezunic, assaí, carrefour, pão de açúcar, hortifruti, sacolão, padaria"],
-  ["Farmácia e saúde", "Essencial", "farmácia, drogaria, raia, pacheco, venâncio, drogasil, médico, consulta, exame, laboratório, dentista"],
-  ["Combustível e transporte", "Essencial", "posto, combustível, gasolina, ipiranga, shell, br mania, uber, 99, estacionamento, pedágio, sem parar"],
-  ["Filha", "Essencial", "escola, material escolar, uniforme, papelaria, pediatra, fralda, brinquedo"],
-  ["Casa e manutenção", "Essencial", "leroy, obra, material de construção, eletricista, encanador, conserto, utilidades"],
-  ["Alimentação fora de casa", "Supérfluo", "restaurante, bar, ifood, rappi, lanchonete, pizzaria, hamburgueria, café, delivery, quiosque"],
-  ["Lazer", "Supérfluo", "cinema, show, ingresso, sympla, passeio, viagem, hotel, airbnb"],
-  ["Compras pessoais", "Supérfluo", "roupa, renner, c&a, zara, shopping, presente, mercado livre, shopee, amazon, magalu, perfume, salão, barbearia"],
-  ["Carro de leilão: peças", "Carros de leilão", "peça, autopeças, pneu, bateria, retífica"],
-  ["Carro de leilão: oficina", "Carros de leilão", "oficina, mecânico, funilaria, lanternagem, pintura, auto center"],
-  ["Carro de leilão: leilão e documentos", "Carros de leilão", "leilão, detran, vistoria, ipva, licenciamento, despachante, guincho, reboque"],
-  ["Outros", GRUPO_A_CLASSIFICAR, ""],
-  // Valor que já estava na fatura quando o controle começou, sem o detalhe de cada compra.
-  ["Saldo anterior (a detalhar)", GRUPO_A_CLASSIFICAR, ""],
+  // [categoria, grupo, palavras-chave]
+  ["Moradia", "Essencial", "aluguel, condomínio, casa, obra, reparo, conserto, móveis, ar condicionado, tinta"],
+  ["Alimentação", "Essencial", "mercado, supermercado, hortifruti, feira, padaria, açougue, peixaria, sacolão"],
+  ["Contas Básicas", "Essencial", "light, tim, vivo, claro, internet, gás, naturgy, água, cedae"],
+  ["Saúde e Educação", "Essencial", "farmácia, drogaria, remédio, médico, consulta, exame, dentista, escola, curso, livro, academia"],
+  ["Transporte", "Essencial", "uber, 99, gasolina, combustível, posto, estacionamento, pedágio, metrô, ônibus"],
+  ["Lazer", "Qualidade", "cinema, show, ingresso, passeio, viagem, hotel, pousada, passagem"],
+  ["Alimentação Fora", "Qualidade", "restaurante, bar, ifood, lanche, lanchonete, pizza, hambúrguer, sushi, café, almoço, jantar, sorvete, açaí, delivery"],
+  ["Assinaturas", "Qualidade", "assinatura, netflix, spotify, canva, streaming, prime"],
+  ["Cuidados Pessoais", "Qualidade", "salão, manicure, barbearia, cabelo, beleza, estética"],
+  ["Compras Pessoais", "Supérfluos", "roupa, sapato, tênis, presente, perfume, maquiagem, brinquedo, shopee, shein, mercado livre, amazon"],
+  ["Peças de Carros", "Reparo de Lotes", "peça, peças, pneu, bateria, autopeças, carro do leilão"],
+  ["Serviços de Oficina", "Reparo de Lotes", "oficina, mecânico, funilaria, lanternagem, pintura do carro, borracharia"],
+  ["Doações", "Outros", "doação, igreja, paróquia, dízimo, oferta"],
+  ["Tarifas e Encargos", "Outros", "anuidade, tarifa, iof, juros, encargo"],
+  [CATEGORIA_A_CLASSIFICAR, "Outros", ""],
 ];
 
 const SEM_ACENTO = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -188,8 +194,9 @@ export function categoriaPorRegra(texto, regras = []) {
   const t = SEM_ACENTO(texto).replace(/\s+/g, " ");
   let achada = "";
   for (const r of regras) {
-    const padrao = SEM_ACENTO(r.padrao).replace(/\s+/g, " ").trim();
-    if (padrao.replace(/\*/g, "").length < 2 || !r.categoria) continue;
+    // O espaço no fim faz parte da regra: "BAR " não pega "BARBEARIA".
+    const padrao = SEM_ACENTO(r.padrao).replace(/\s+/g, " ").replace(/^ /, "");
+    if (padrao.replace(/[*\s]/g, "").length < 2 || !r.categoria) continue;
     const re = new RegExp(padrao.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*"));
     if (re.test(t)) achada = String(r.categoria).trim();
   }
@@ -233,7 +240,7 @@ export function entenderSemIA(texto, categorias = []) {
       parcela_atual: 1,
       data: "",
       fatura: "",
-      categoria: categoriaPorPalavras(linha, categorias) || "Outros",
+      categoria: categoriaPorPalavras(linha, categorias) || CATEGORIA_A_CLASSIFICAR,
     });
   }
   return itens;
@@ -265,7 +272,7 @@ export function resumoDaFatura({ lancamentos, categorias, fixos = [], cartao, fa
   const agrupar = (chave) => {
     const m = new Map();
     for (const i of itens) {
-      const k = String(i[chave] || "").trim() || (chave === "categoria" ? "Outros" : "?");
+      const k = String(i[chave] || "").trim() || (chave === "categoria" ? CATEGORIA_A_CLASSIFICAR : "?");
       m.set(k, arred((m.get(k) || 0) + i.valor));
     }
     return [...m.entries()].sort((a, b) => b[1] - a[1]);

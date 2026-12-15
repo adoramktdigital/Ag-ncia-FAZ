@@ -14,7 +14,7 @@ import { mesmoTelefone, normalizarTelefone } from "../util/telefone.js";
 import { agoraTexto, hoje, paraDate } from "../util/datas.js";
 import { interpretar } from "./interpretar.js";
 import {
-  CATEGORIAS_PADRAO, GRUPO_A_CLASSIFICAR, normalizarLancamento, montarLancamento, faturaDaCompra,
+  CATEGORIAS_PADRAO, CATEGORIA_A_CLASSIFICAR, normalizarLancamento, montarLancamento, faturaDaCompra,
   resumoDaFatura, textoDoPainel, resumoEmUmaLinha, alertasCruzados, mapaDeGrupos, grupoDa,
   reais, reaisCurto, somarMeses, valorNaFatura, parcelaNaFatura, categoriaPorRegra,
 } from "./regras.js";
@@ -189,7 +189,7 @@ Comandos:
 • *painel*: ver como está a fatura agora
 • *desfazer*: apaga o seu último lançamento
 • *apagar L1AB2*: apaga um lançamento pelo código
-• *L1AB2 = Mercado*: troca a categoria de um lançamento
+• *L1AB2 = Alimentação*: troca a categoria de um lançamento
 • *categorias*: lista as categorias`;
 
 function descreverLancamento(l, grupo) {
@@ -288,7 +288,7 @@ export async function tratarMensagemCartao({ pessoa, telefone, textos, midias = 
   const base = Date.now().toString(36).slice(-4).toUpperCase();
   for (const [i, item] of entendido.lancamentos.entries()) {
     const l = montarLancamento(item, { cartao: ctx.cartao, hojeData: ctx.hojeData });
-    if (!nomesCategorias.has(SEM_ACENTO(l.categoria))) l.categoria = "Outros";
+    if (!nomesCategorias.has(SEM_ACENTO(l.categoria))) l.categoria = CATEGORIA_A_CLASSIFICAR;
     // Nome da fatura conhecido nas regras: a regra manda (vale para prints e nomes de loja).
     const porRegra = l.estabelecimento ? categoriaPorRegra(l.estabelecimento, ctx.regras) : "";
     if (porRegra && nomesCategorias.has(SEM_ACENTO(porRegra))) l.categoria = ctx.categorias.find((c) => SEM_ACENTO(c.categoria) === SEM_ACENTO(porRegra)).categoria;
@@ -314,8 +314,9 @@ export async function tratarMensagemCartao({ pessoa, telefone, textos, midias = 
   if (foraDaFatura.length) linhas.push(`(${foraDaFatura.length === 1 ? "Esse cai" : "Esses caem"} a partir da fatura de ${foraDaFatura[0].fatura_inicial.slice(5, 7)}/${foraDaFatura[0].fatura_inicial.slice(0, 4)}.)`);
   linhas.push("");
   linhas.push(linhaDeStatus(depois));
-  if (novos.some((l) => grupoDa(l.categoria, mapa) === GRUPO_A_CLASSIFICAR)) {
-    linhas.push(`Não sei a categoria de algum item. Responda, por exemplo: *${novos[0].id} = Mercado*`);
+  const semCategoria = novos.find((l) => SEM_ACENTO(l.categoria) === SEM_ACENTO(CATEGORIA_A_CLASSIFICAR));
+  if (semCategoria) {
+    linhas.push(`Não sei a categoria de algum item. Responda, por exemplo: *${semCategoria.id} = Alimentação*`);
   }
   if (entendido.observacao) linhas.push(entendido.observacao);
   await responder(linhas.join("\n"));
