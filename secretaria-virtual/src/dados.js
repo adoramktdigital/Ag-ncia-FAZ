@@ -24,6 +24,8 @@ const ABAS_POR_MODULO = {
   acompanhamentos: ["Clientes", "Acompanhamentos", "Config", "Conversas"],
   agenda: ["Clientes", "Agenda", "Config", "Conversas"],
   ia: ["Clientes", "Config", "Atendimento", "Conversas"],
+  // As abas do cartão ficam na planilha do cartão (CARTAO_SHEET_ID); aqui só a Config da agência.
+  cartao: ["Config"],
 };
 
 /** Só as abas das funções ligadas (MODULOS), para a planilha não ficar poluída. */
@@ -31,7 +33,7 @@ export function estruturaAtiva(modulos = config.modulos) {
   const abas = new Set(modulos.flatMap((m) => ABAS_POR_MODULO[m] || []));
   const estrutura = Object.fromEntries(Object.entries(ESTRUTURA).filter(([aba]) => abas.has(aba)));
   // As outras funções precisam de um código por cliente e de alguns dados extras.
-  if (modulos.some((m) => m !== "cobrancas")) {
+  if (estrutura.Clientes && modulos.some((m) => !["cobrancas", "cartao"].includes(m))) {
     estrutura.Clientes = [...estrutura.Clientes, ...COLUNAS_EXTRAS_CLIENTES];
   }
   return estrutura;

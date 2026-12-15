@@ -21,6 +21,10 @@ export const TEMPLATES = {
   // {{1}} nome, {{2}} compromisso, {{3}} data, {{4}} horário
   agendaLembrete: "agenda_lembrete",
 
+  // {{1}} nome, {{2}} vencimento da fatura, {{3}} percentual do teto, {{4}} gasto, {{5}} teto, {{6}} resumo numa linha.
+  // Usado pelo controle do cartão quando a pessoa não mandou mensagem nas últimas 24h.
+  cartaoResumo: "cartao_resumo",
+
   // {{1}} texto do aviso — usado para avisar o responsável humano mesmo fora da janela de 24h
   avisoEquipe: "aviso_equipe",
 };

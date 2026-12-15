@@ -7,6 +7,7 @@ import { avisarEquipe } from "./avisos.js";
 import { mesmoTelefone, normalizarTelefone } from "./util/telefone.js";
 import { config } from "./config.js";
 import { executarRotinas } from "./rotinas/index.js";
+import { pessoaDoCartao, tratarMensagemCartao } from "./cartao/index.js";
 
 // A Meta pode reenviar o mesmo webhook; guardamos os IDs já vistos.
 const vistos = new Map();
@@ -33,7 +34,7 @@ export function receberMensagem(msg) {
     fila = { pendentes: [], ids: [], nome: msg.nome, processando: Promise.resolve(), agendado: false };
     filas.set(msg.de, fila);
   }
-  fila.pendentes.push(msg.texto);
+  fila.pendentes.push(msg);
   fila.ids.push(msg.id);
   fila.nome = msg.nome || fila.nome;
   if (fila.agendado) return;
@@ -43,9 +44,9 @@ export function receberMensagem(msg) {
     .then(() => new Promise((r) => setTimeout(r, ESPERA_AGRUPAR_MS)))
     .then(async () => {
       fila.agendado = false;
-      const textos = fila.pendentes.splice(0);
+      const msgs = fila.pendentes.splice(0);
       const ids = fila.ids.splice(0);
-      if (textos.length) await tratar(msg.de, fila.nome, textos.join("\n"), ids.at(-1));
+      if (msgs.length) await tratar(msg.de, fila.nome, msgs, ids.at(-1));
     })
     .catch((e) => console.error("Erro na fila de", msg.de, e))
     .finally(() => {
@@ -53,7 +54,37 @@ export function receberMensagem(msg) {
     });
 }
 
-async function tratar(telefone, nome, texto, ultimoId) {
+// Comandos da equipe que continuam valendo mesmo para quem está no controle do cartão.
+const COMANDOS_EQUIPE = ["#r", "#bot", "#humano", "#rotinas"];
+
+async function tratar(telefone, nome, msgs, ultimoId) {
+  const texto = msgs.map((m) => m.texto).join("\n");
+
+  // Controle do cartão: as pessoas da aba Cartao_Pessoas falam com a secretária do cartão.
+  // Essas conversas não vão para a aba Conversas da agência (são gastos da família).
+  if (config.ligado("cartao")) {
+    const comandoEquipe = COMANDOS_EQUIPE.includes(texto.trim().split(/\s+/)[0].toLowerCase());
+    const pessoa = comandoEquipe ? null : await pessoaDoCartao(telefone).catch((e) => {
+      console.error("[Cartão] erro ao ler Cartao_Pessoas:", e.message);
+      return null;
+    });
+    if (pessoa) {
+      if (ultimoId) marcarComoLida(ultimoId);
+      try {
+        await tratarMensagemCartao({
+          pessoa,
+          telefone,
+          textos: msgs.map((m) => (m.midia ? m.legenda : m.texto)),
+          midias: msgs.map((m) => m.midia).filter(Boolean),
+        });
+      } catch (e) {
+        console.error("[Cartão] erro:", e);
+        await enviarTexto(telefone, "Tive um problema para registrar agora. Pode mandar de novo daqui a pouco?").catch(() => {});
+      }
+      return;
+    }
+  }
+
   await registrarConversa(telefone, nome, "entrada", texto);
   const cfg = await lerConfig();
 
@@ -149,6 +180,12 @@ async function comandoDaEquipe(telefone, texto) {
       resposta = `Envios feitos agora. Cobranças: ${r.cobrancas.enviadas}` +
         (config.ligado("acompanhamentos") ? `, acompanhamentos: ${r.acompanhamentos.enviadas}` : "") +
         (config.ligado("agenda") ? `, lembretes de agenda: ${r.agenda.enviadas}` : "") + ".";
+      break;
+    }
+    case "#painel": {
+      if (!config.ligado("cartao")) { resposta = "O controle do cartão não está ligado (MODULOS)."; break; }
+      const r = await executarRotinas(["cartao"]);
+      resposta = `Painel do cartão enviado para ${r.cartao.enviadas} pessoa(s).`;
       break;
     }
     default:

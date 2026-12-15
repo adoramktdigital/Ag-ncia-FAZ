@@ -1,13 +1,14 @@
 {
   "name": "secretaria-virtual-faz",
   "version": "1.0.0",
-  "description": "Secretária virtual da Agência FAZ no WhatsApp (cobranças, acompanhamentos, atendimento com IA e agendamento)",
+  "description": "Secretária virtual da Agência FAZ no WhatsApp (cobranças, acompanhamentos, atendimento com IA, agendamento e controle do cartão)",
   "main": "src/index.js",
   "scripts": {
     "test": "TZ=America/Sao_Paulo node --experimental-test-module-mocks --test test/*.test.js",
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "setup-planilha": "node scripts/setup-planilha.js"
+    "setup-planilha": "node scripts/setup-planilha.js",
+    "conciliar-fatura": "node scripts/conciliar-fatura.js"
   },
   "keywords": [],
   "author": "",

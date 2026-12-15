@@ -41,13 +41,20 @@ export const config = {
 
   /**
    * Funções ligadas. Comece só com "cobrancas" e vá ligando as outras quando quiser:
-   * cobrancas, acompanhamentos, agenda, ia
+   * cobrancas, acompanhamentos, agenda, ia, cartao
    */
   get modulos() {
     return (process.env.MODULOS || "cobrancas").split(",").map((m) => m.trim().toLowerCase()).filter(Boolean);
   },
   ligado(modulo) {
     return this.modulos.includes(modulo);
+  },
+
+  cartao: {
+    /** Planilha do controle do cartão. Use uma separada da agência para os gastos da família ficarem privados. */
+    get planilhaId() { return process.env.CARTAO_SHEET_ID || obrigatoria("GOOGLE_SHEET_ID"); },
+    /** Horas cheias em que o painel é enviado (padrão: meia-noite, meio-dia e 18h). */
+    horarios: (process.env.CARTAO_HORARIOS || "0,12,18").replace(/\s+/g, ""),
   },
 
   rotinas: {

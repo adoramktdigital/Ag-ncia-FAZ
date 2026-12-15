@@ -31,9 +31,9 @@ function letraColuna(indice) {
 }
 
 /** Lê a aba inteira como lista de objetos. Cada objeto ganha `_linha` (número da linha na planilha). */
-export async function lerTabela(aba) {
+export async function lerTabela(aba, planilha = config.google.planilhaId) {
   const { data } = await api().spreadsheets.values.get({
-    spreadsheetId: config.google.planilhaId,
+    spreadsheetId: planilha,
     range: aspas(aba),
     valueRenderOption: "FORMATTED_VALUE",
   });
@@ -48,20 +48,20 @@ export async function lerTabela(aba) {
     .filter((obj) => colunas.some((c) => c && String(obj[c]).trim() !== ""));
 }
 
-async function lerCabecalho(aba) {
+async function lerCabecalho(aba, planilha = config.google.planilhaId) {
   const { data } = await api().spreadsheets.values.get({
-    spreadsheetId: config.google.planilhaId,
+    spreadsheetId: planilha,
     range: `${aspas(aba)}!1:1`,
   });
   return (data.values?.[0] || []).map((c) => String(c).trim());
 }
 
 /** Acrescenta uma linha no fim da aba, encaixando os campos pelo nome da coluna. */
-export async function adicionarLinha(aba, objeto) {
-  const cabecalho = await lerCabecalho(aba);
+export async function adicionarLinha(aba, objeto, planilha = config.google.planilhaId) {
+  const cabecalho = await lerCabecalho(aba, planilha);
   const linha = cabecalho.map((col) => objeto[col] ?? "");
   await api().spreadsheets.values.append({
-    spreadsheetId: config.google.planilhaId,
+    spreadsheetId: planilha,
     range: aspas(aba),
     // RAW: grava o texto como veio (sem virar data, número ou fórmula).
     valueInputOption: "RAW",
@@ -71,8 +71,8 @@ export async function adicionarLinha(aba, objeto) {
 }
 
 /** Atualiza só as colunas informadas de uma linha. */
-export async function atualizarLinha(aba, numeroLinha, campos) {
-  const cabecalho = await lerCabecalho(aba);
+export async function atualizarLinha(aba, numeroLinha, campos, planilha = config.google.planilhaId) {
+  const cabecalho = await lerCabecalho(aba, planilha);
   const dados = [];
   for (const [col, valor] of Object.entries(campos)) {
     const j = cabecalho.indexOf(col);
@@ -84,29 +84,29 @@ export async function atualizarLinha(aba, numeroLinha, campos) {
   }
   if (!dados.length) return;
   await api().spreadsheets.values.batchUpdate({
-    spreadsheetId: config.google.planilhaId,
+    spreadsheetId: planilha,
     requestBody: { valueInputOption: "RAW", data: dados },
   });
 }
 
 /** Cria as abas que faltam e escreve o cabeçalho nas abas vazias (usado pelo script de setup). */
-export async function garantirAbas(estrutura) {
-  const { data } = await api().spreadsheets.get({ spreadsheetId: config.google.planilhaId });
+export async function garantirAbas(estrutura, planilha = config.google.planilhaId) {
+  const { data } = await api().spreadsheets.get({ spreadsheetId: planilha });
   const existentes = new Set(data.sheets.map((s) => s.properties.title));
   const novas = Object.keys(estrutura).filter((aba) => !existentes.has(aba));
   if (novas.length) {
     await api().spreadsheets.batchUpdate({
-      spreadsheetId: config.google.planilhaId,
+      spreadsheetId: planilha,
       requestBody: { requests: novas.map((title) => ({ addSheet: { properties: { title } } })) },
     });
   }
   for (const [aba, colunas] of Object.entries(estrutura)) {
-    const atual = await lerCabecalho(aba);
+    const atual = await lerCabecalho(aba, planilha);
     const faltando = colunas.filter((c) => !atual.includes(c));
     if (!faltando.length) continue;
     const novoCabecalho = [...atual, ...faltando];
     await api().spreadsheets.values.update({
-      spreadsheetId: config.google.planilhaId,
+      spreadsheetId: planilha,
       range: `${aspas(aba)}!A1`,
       valueInputOption: "RAW",
       requestBody: { values: [novoCabecalho] },
@@ -125,11 +125,11 @@ const PADROES = {
  * Coloca menus suspensos (lista de opções) e formatos nas colunas indicadas.
  * listas: { coluna: ["opção1", "opção2"] } ; formatos: { coluna: "TEXT" | "MOEDA" | "NUMERO" }
  */
-export async function aplicarListas(aba, listas = {}, formatos = {}) {
-  const { data } = await api().spreadsheets.get({ spreadsheetId: config.google.planilhaId });
+export async function aplicarListas(aba, listas = {}, formatos = {}, planilha = config.google.planilhaId) {
+  const { data } = await api().spreadsheets.get({ spreadsheetId: planilha });
   const folha = data.sheets.find((s) => s.properties.title === aba);
   if (!folha) return;
-  const cabecalho = await lerCabecalho(aba);
+  const cabecalho = await lerCabecalho(aba, planilha);
   const requests = [];
   for (const [coluna, opcoes] of Object.entries(listas)) {
     const j = cabecalho.indexOf(coluna);
@@ -163,5 +163,5 @@ export async function aplicarListas(aba, listas = {}, formatos = {}) {
       fields: "gridProperties.frozenRowCount",
     },
   });
-  await api().spreadsheets.batchUpdate({ spreadsheetId: config.google.planilhaId, requestBody: { requests } });
+  await api().spreadsheets.batchUpdate({ spreadsheetId: planilha, requestBody: { requests } });
 }

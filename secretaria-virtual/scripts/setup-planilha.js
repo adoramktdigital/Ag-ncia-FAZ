@@ -29,3 +29,31 @@ for (const [chave, valor, explicacao] of CONFIG_PADRAO) {
   console.log(`Config adicionada: ${chave}`);
 }
 console.log("Planilha pronta! Preencha a aba Config (principalmente telefone_humano e chave_pix).");
+
+// ---------- Controle do cartão (MODULOS com "cartao") ----------
+if (config.ligado("cartao")) {
+  const { ESTRUTURA_CARTAO, LISTAS_CARTAO, FORMATOS_CARTAO, CONFIG_CARTAO_PADRAO } = await import("../src/cartao/index.js");
+  const { CATEGORIAS_PADRAO } = await import("../src/cartao/regras.js");
+  const planilha = config.cartao.planilhaId;
+  const criadas = await garantirAbas(ESTRUTURA_CARTAO, planilha);
+  console.log(criadas.length ? `Cartão: abas criadas: ${criadas.join(", ")}` : "Cartão: todas as abas já existiam.");
+  for (const aba of Object.keys(ESTRUTURA_CARTAO)) {
+    await aplicarListas(aba, LISTAS_CARTAO[aba], FORMATOS_CARTAO[aba], planilha);
+  }
+  const cfgExistente = new Set((await lerTabela("Cartao_Config", planilha)).map((l) => l.chave));
+  for (const [chave, valor, explicacao] of CONFIG_CARTAO_PADRAO) {
+    if (!cfgExistente.has(chave)) await adicionarLinha("Cartao_Config", { chave, valor, explicacao }, planilha);
+  }
+  if (!(await lerTabela("Cartao_Categorias", planilha)).length) {
+    for (const [categoria, grupo, palavras_chave] of CATEGORIAS_PADRAO) {
+      await adicionarLinha("Cartao_Categorias", { categoria, grupo, palavras_chave }, planilha);
+    }
+    console.log("Cartão: categorias iniciais gravadas (edite à vontade na aba Cartao_Categorias).");
+  }
+  if (!(await lerTabela("Cartao_Fixos", planilha)).length) {
+    for (const [descricao, palavras_chave] of [["Light", "light"], ["TIM", "tim"]]) {
+      await adicionarLinha("Cartao_Fixos", { descricao, categoria: "Contas da casa", valor_estimado: "", palavras_chave }, planilha);
+    }
+  }
+  console.log("Cartão: preencha a aba Cartao_Pessoas (nome e WhatsApp de quem usa o cartão) e o valor médio dos fixos em Cartao_Fixos.");
+}

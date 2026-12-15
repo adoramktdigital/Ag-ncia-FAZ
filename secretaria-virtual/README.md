@@ -7,6 +7,7 @@ Uma secretária que funciona no WhatsApp oficial da empresa. Ela:
 - **Atende clientes 24h com IA (Claude)**: tira dúvidas, informa valores e vencimentos, registra quem diz que pagou e cadastra contatos novos.
 - **Agenda reuniões e gravações**: mostra horários livres, marca, cancela e manda lembrete na véspera.
 - **Chama você quando precisa**: passa o atendimento para um humano e manda um aviso no seu WhatsApp.
+- **Controla os gastos do cartão de crédito da família** (função `cartao`): cada um conta o gasto no WhatsApp e recebe o percentual do teto na hora e um painel às 0h, 12h e 18h. Veja [Controle do cartão de crédito](#controle-do-cartão-de-crédito).
 
 Tudo fica numa **planilha do Google Sheets**. Você cadastra os clientes e as mensalidades ali, e a secretária lê e atualiza a mesma planilha.
 
@@ -219,3 +220,59 @@ Também dá para mudar a coluna `modo` na aba **Atendimento** direto na planilha
   - O histórico da conversa com a IA fica na memória do servidor. Se o servidor reiniciar, a conversa recomeça do zero, mas os dados continuam na planilha.
   - Áudios não são transcritos ainda.
   - A agenda não sincroniza com o Google Agenda. Essa é uma boa próxima melhoria.
+
+---
+
+## Controle do cartão de crédito
+
+Para não perder o controle do cartão ao longo do mês. Quem usa o cartão (titular e adicional) manda cada gasto para o **número da agência**, na hora, do jeito que falaria:
+
+```
+230 mercado
+89,90 ifood
+1.200 oficina do carro do leilão em 3x
+3x de 150 farmácia
+```
+
+Também dá para mandar o **print** do app do banco ou da fatura: a secretária lê cada compra, com a parcela em que está (ex.: 3/10).
+
+**O que volta:**
+
+- **Na hora**, para quem lançou: o que foi registrado, a categoria e como está a fatura. Ex.: `Fatura 15/01: 43% do teto (R$ 6.420 de R$ 15.000) · ainda cabe R$ 8.580 (R$ 318/dia)`.
+- **Para o outro**, um aviso curto ("📝 Jéssica: Almoço R$ 80,00"), se ele falou com o número nas últimas 24h.
+- **Alerta para os dois** quando a fatura passa de 50%, 70%, 90% e 100% do teto.
+- **Painel completo às 0h, 12h e 18h** (`CARTAO_HORARIOS`), para todos: percentual do teto com barra, quanto ainda cabe por dia até o fechamento, gastos por tipo (custo fixo, essencial, supérfluo, carros de leilão), por categoria e por pessoa, parcelas antigas, contas fixas que ainda não caíram (Light, TIM...), quanto da próxima fatura já está comprometido e o que entrou desde o último painel. Quando a fatura vira, o primeiro painel diz quanto a anterior fechou.
+
+**Comandos** (mandados para o número da agência): `painel`, `desfazer` (apaga o seu último lançamento), `apagar L1AB2`, `L1AB2 = Mercado` (troca a categoria), `categorias`, `ajuda`. Do `telefone_humano`, `#painel` manda o painel para todos na hora.
+
+### Como ligar
+
+1. Crie uma planilha **só para o cartão** (os gastos da família não ficam na planilha da agência), compartilhe com o e-mail da conta de serviço como Editor e coloque o ID em `CARTAO_SHEET_ID`.
+2. Acrescente `cartao` em `MODULOS` (ex.: `MODULOS=cobrancas,cartao`) e rode `npm run setup-planilha`. Ele cria as abas:
+
+| Aba | Para quê |
+|---|---|
+| `Cartao_Pessoas` | **Preencha**: `nome` e `telefone` (WhatsApp) de cada pessoa que usa o cartão. Só esses números falam com o controle do cartão |
+| `Cartao_Config` | `teto_fatura` (padrão 15000), `dia_vencimento` (15), `melhor_dia_compra` (dia em que o cartão vira: compras a partir dele caem na fatura seguinte), `alertas` (50,70,90,100) e `avisar_o_outro`. Teto diferente num mês: crie `teto_2027-02` |
+| `Cartao_Categorias` | Categorias, o **grupo** (tipo) de cada uma e palavras-chave. Vem preenchida; ajuste para bater com o painel financeiro de vocês |
+| `Cartao_Fixos` | Contas fixas que caem no cartão (Light, TIM...) com o valor médio. Enquanto não aparecem na fatura, o painel mostra "com os fixos que ainda vão cair" |
+| `Cartao_Lancamentos` | Um lançamento por compra. Parcelada é uma linha só: `parcelas`, `parcela_inicial` e `fatura_inicial` (mês do vencimento, ex.: 2027-01) dizem em quais faturas ela cai. Pode lançar ou corrigir à mão. `situacao = cancelado` tira do cálculo |
+
+3. Crie o template **`cartao_resumo`** (categoria Utilidade, Português BR). Ele é usado no painel para quem não mandou mensagem nas últimas 24h (regra da Meta):
+
+   > 💳 Olá, {{1}}! A fatura do cartão que vence em {{2}} está em *{{3}}* do teto: {{4}} de {{5}}.<br>{{6}}<br>Responda *painel* para ver o painel completo.
+
+   Exemplos para as variáveis: "Rapha", "15/01", "43%", "R$ 6.420,00", "R$ 15.000", "Essencial R$ 3.100, Supérfluo R$ 1.900. Ainda cabe R$ 8.580 (até R$ 318/dia)". Se quiser, adicione um botão de resposta rápida "Ver painel".
+4. Para ler prints e entender frases livres, a função usa o Claude (`ANTHROPIC_API_KEY`). Sem a chave, entende só o formato simples (`valor descrição [Nx]`) e não lê prints.
+
+**Por que conversa individual e não um grupo:** pela API oficial do WhatsApp, o número da empresa não participa de grupos comuns criados no celular. Por isso cada um fala com o número da agência na conversa individual, e a secretária faz o papel do grupo: avisa o outro de cada lançamento e manda o mesmo painel para os dois.
+
+### Fim do mês: classificar a fatura
+
+Exporte a fatura em CSV no app do banco e rode:
+
+```bash
+npm run conciliar-fatura -- fatura-janeiro.csv 2027-01
+```
+
+Cada linha da fatura (com o nome da maquininha, que muitas vezes não diz nada) é casada com o que vocês descreveram no WhatsApp pelo valor, pela data e pela parcela. Sai um `fatura-janeiro-classificada.csv` com o que foi cada compra, quem comprou, a categoria e o grupo, pronto para o painel financeiro. O que não foi descrito recebe uma categoria sugerida pelas palavras-chave ou fica como "a classificar", e o script lista o que foi lançado no WhatsApp e não apareceu na fatura.
