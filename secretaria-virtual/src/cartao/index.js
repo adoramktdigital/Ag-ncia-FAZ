@@ -47,7 +47,7 @@ export const FORMATOS_CARTAO = {
 export const CONFIG_CARTAO_PADRAO = [
   ["teto_fatura", "15000", "Gasto máximo por fatura, em reais. Para um mês específico, crie a chave teto_AAAA-MM (ex.: teto_2027-02)"],
   ["dia_vencimento", "15", "Dia do vencimento da fatura"],
-  ["melhor_dia_compra", "11", "Dia em que o cartão vira: compras a partir deste dia já caem na fatura seguinte"],
+  ["melhor_dia_compra", "9", "Melhor dia de compra (aparece no app do banco): compras a partir deste dia já caem na fatura seguinte"],
   ["alertas", "50,70,90,100", "Percentuais do teto que disparam um alerta na hora para todos"],
   ["avisar_o_outro", "sim", "sim = quando um lança um gasto, o outro recebe um aviso curto (se tiver falado com o número nas últimas 24h)"],
   ["ultimo_painel", "", "Preenchido pelo sistema: quando o último painel foi enviado"],
@@ -73,7 +73,7 @@ async function gravarConfig(cfg, chave, valor) {
 
 function parametrosDoCartao(cfg) {
   return {
-    melhorDia: Number(cfg.melhor_dia_compra) || 11,
+    melhorDia: Number(cfg.melhor_dia_compra) || 9,
     diaVencimento: Number(cfg.dia_vencimento) || 15,
   };
 }

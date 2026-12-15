@@ -16,7 +16,7 @@ if (!arquivo) {
 }
 
 const [cfg, lancamentos, categorias] = await Promise.all([lerConfigCartao(), lerLancamentos(), lerCategorias()]);
-const cartao = { melhorDia: Number(cfg.melhor_dia_compra) || 11, diaVencimento: Number(cfg.dia_vencimento) || 15 };
+const cartao = { melhorDia: Number(cfg.melhor_dia_compra) || 9, diaVencimento: Number(cfg.dia_vencimento) || 15 };
 const fatura = faturaArg || somarMeses(faturaDaCompra(hoje(), cartao), -1);
 const linhas = lerCsvFatura(fs.readFileSync(arquivo, "utf8"));
 const { linhas: resultado, naoEncontrados } = conciliar(linhas, lancamentos, fatura, categorias);

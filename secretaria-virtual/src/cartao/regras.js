@@ -27,6 +27,8 @@ export const CATEGORIAS_PADRAO = [
   ["Carro de leilão: oficina", "Carros de leilão", "oficina, mecânico, funilaria, lanternagem, pintura, auto center"],
   ["Carro de leilão: leilão e documentos", "Carros de leilão", "leilão, detran, vistoria, ipva, licenciamento, despachante, guincho, reboque"],
   ["Outros", GRUPO_A_CLASSIFICAR, ""],
+  // Valor que já estava na fatura quando o controle começou, sem o detalhe de cada compra.
+  ["Saldo anterior (a detalhar)", GRUPO_A_CLASSIFICAR, ""],
 ];
 
 const SEM_ACENTO = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

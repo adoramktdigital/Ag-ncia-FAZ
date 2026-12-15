@@ -102,6 +102,12 @@ export function lerValor(valor) {
   if (typeof valor === "number") return valor;
   const t = String(valor ?? "").replace(/[^\d,.-]/g, "").replace(/^-$/, "");
   if (!/\d/.test(t)) return NaN;
+  // Com os dois separadores, o último é o decimal: "1.234,56" (Brasil) ou "1,234.56" (planilha em inglês).
+  if (t.includes(",") && t.includes(".")) {
+    return t.lastIndexOf(",") > t.lastIndexOf(".")
+      ? Number(t.replace(/\./g, "").replace(",", "."))
+      : Number(t.replace(/,/g, ""));
+  }
   if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", "."));
   // "3.500" (milhar com ponto, sem centavos) -> 3500
   if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
